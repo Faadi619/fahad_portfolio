@@ -811,6 +811,14 @@ h1, h2, h3 { text-wrap: balance; }
   font-size: .9375rem;
   color: var(--ink-soft);
 }
+/* One headline quote across the full width, above the columns. */
+.quote--feature { padding: clamp(1.5rem, 3.5vw, 2.5rem); }
+.quote--feature blockquote {
+  max-width: 62ch;
+  font: 500 clamp(1.0625rem, 1.6vw, 1.25rem)/1.55 var(--display);
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
 /* Decorative opening mark only — a trailing quote glyph after a
    multi-sentence testimonial reads as a stray character. */
 .quote blockquote::before {
