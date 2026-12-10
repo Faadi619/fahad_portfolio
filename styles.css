@@ -496,6 +496,27 @@ h1, h2, h3 { text-wrap: balance; }
 
 .card__desc { color: var(--slate); font-size: .9375rem; }
 
+/* Short client pull-quote on a project card; full quote is in #testimonials. */
+.card__quote {
+  margin: .15rem 0 0;
+  padding-left: .9rem;
+  border-left: 2px solid var(--signal);
+}
+.card__quote blockquote {
+  margin: 0;
+  font: 500 .9375rem/1.5 var(--display);
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.card__quote blockquote::before { content: '“'; }
+.card__quote blockquote::after  { content: '”'; }
+.card__quote figcaption {
+  margin-top: .35rem;
+  font: 500 .6875rem/1.4 var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--slate);
+}
+
 /* Authorship — the accuracy rule made visible */
 .authorship {
   display: flex; flex-direction: column; gap: .3rem;
@@ -819,9 +840,34 @@ h1, h2, h3 { text-wrap: balance; }
   letter-spacing: -.01em;
   color: var(--ink);
 }
+/* Headline pair: equal-height cards; the longer quote gets the wider
+   column so neither card ends up mostly empty. */
+.quotes-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+@media (max-width: 820px) {
+  .quotes-pair { grid-template-columns: 1fr; }
+}
+.quotes-pair .quote {
+  margin: 0;
+  display: flex; flex-direction: column;
+}
+.quotes-pair .quote figcaption { margin-top: auto; }
+.quotes-pair .quote blockquote { margin-bottom: 1rem; }
+.quote--long { padding: clamp(1.5rem, 3.5vw, 2.5rem); }
+.quote--long blockquote {
+  font-size: 1rem; line-height: 1.65;
+  display: flex; flex-direction: column; gap: .85em;
+}
+
 /* Decorative opening mark only — a trailing quote glyph after a
-   multi-sentence testimonial reads as a stray character. */
-.quote blockquote::before {
+   multi-sentence testimonial reads as a stray character. With
+   paragraphs, it goes on the first one. */
+.quote blockquote:not(:has(> p))::before,
+.quote blockquote > p:first-child::before {
   content: '“';
   color: var(--signal);
   font: 600 1.75rem/0 var(--display);
