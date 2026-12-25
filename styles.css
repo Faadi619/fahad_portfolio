@@ -197,21 +197,32 @@ h1, h2, h3 { text-wrap: balance; }
   background: none; border: 0; padding: 0;
   cursor: pointer; display: flex; align-items: center;
 }
+/* Sun and moon both stay visible; the thumb sits behind the icon
+   of the current mode. */
 .theme-toggle__track {
-  width: 40px; height: 22px; border-radius: 11px;
+  position: relative;
+  width: 58px; height: 30px; border-radius: 15px;
   background: var(--paper-sunk); border: 1px solid var(--line-strong);
-  display: flex; align-items: center; padding: 2px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px; color: var(--slate);
   transition: background-color .3s var(--ease), border-color .3s var(--ease);
 }
+.theme-toggle:hover .theme-toggle__track { border-color: var(--slate-faint); }
 .theme-toggle__thumb {
-  width: 16px; height: 16px; border-radius: 50%;
+  position: absolute; top: 2px; left: 2px;
+  width: 24px; height: 24px; border-radius: 50%;
   background: var(--ink);
   transition: transform .32s var(--ease), background-color .3s var(--ease);
 }
-:root[data-theme="dark"] .theme-toggle__thumb {
-  transform: translateX(18px);
-  background: var(--signal);
+.theme-toggle__icon {
+  position: relative; width: 16px; height: 16px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: color .3s var(--ease);
 }
+:root[data-theme="light"] .theme-toggle__icon--sun,
+:root[data-theme="dark"] .theme-toggle__icon--moon { color: var(--paper); }
+:root[data-theme="dark"] .theme-toggle__thumb { transform: translateX(28px); }
 
 /* ── Hero ───────────────────────────────────────────────── */
 .hero {
@@ -266,45 +277,14 @@ h1, h2, h3 { text-wrap: balance; }
 .btn--primary:hover { transform: translateY(-2px); }
 .btn--ghost { border-color: var(--line-strong); color: var(--ink); }
 .btn--ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
-/* "Book a call" attention glow: a short arc of signal green that
-   travels around the pill's edge. main.js adds .is-glowing once,
-   when the button first enters the viewport, and again on
-   hover/focus; it never loops beyond two turns. */
-@property --glow-angle {
-  syntax: '<angle>'; inherits: true; initial-value: 0deg;
+/* "Book a call": the only solid-green buttons on the page, so the
+   colour alone marks the main action. Follows .topbar__cta and
+   .btn--primary to override their ink fill. */
+.cta-accent {
+  background: var(--signal);
+  transition: transform .2s var(--ease), background-color .2s var(--ease);
 }
-.cta-glow { position: relative; isolation: isolate; }
-.cta-glow::before,
-.cta-glow::after {
-  content: ''; position: absolute; inset: -2px;
-  border-radius: inherit; pointer-events: none;
-  background: conic-gradient(from var(--glow-angle),
-    transparent 0 62%, var(--signal-bright) 82%, transparent 100%);
-  opacity: 0;
-}
-/* Both layers show only in their padding box (a ring), so the
-   glow never tints the button's own fill. */
-.cta-glow::before,
-.cta-glow::after {
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-/* Crisp 2px ring on the edge. */
-.cta-glow::before { padding: 2px; }
-/* Soft halo just outside it. */
-.cta-glow::after { inset: -9px; padding: 7px; filter: blur(4px); }
-
-.cta-glow.is-glowing::before,
-.cta-glow.is-glowing::after {
-  animation: glow-orbit 1.5s linear 2, glow-fade 3s var(--ease) 1;
-}
-.cta-glow.is-glowing::after {
-  animation: glow-orbit 1.5s linear 2, glow-fade-halo 3s var(--ease) 1;
-}
-@keyframes glow-orbit { to { --glow-angle: 360deg; } }
-@keyframes glow-fade  { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
-@keyframes glow-fade-halo { 0%, 100% { opacity: 0; } 12%, 80% { opacity: .55; } }
+.cta-accent:hover { background: color-mix(in srgb, var(--signal) 84%, var(--ink)); }
 
 .btn__meta {
   font: 500 .6875rem/1 var(--mono);
@@ -1045,13 +1025,6 @@ h1, h2, h3 { text-wrap: balance; }
     transition-duration: .01ms !important;
   }
   .js .reveal { opacity: 1; transform: none; }
-  /* No travelling glow: a static accent ring instead. */
-  .cta-glow::before,
-  .cta-glow.is-glowing::before {
-    animation: none !important; opacity: 1;
-    background: var(--signal-bright);
-  }
-  .cta-glow::after { display: none; }
   .card:hover { transform: none; }
   .card:hover .card__media img { transform: none; }
 }
